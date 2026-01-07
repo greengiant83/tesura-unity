@@ -1,5 +1,4 @@
-using Unity.VisualScripting;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class Skeleton : MonoBehaviour
 {
@@ -40,20 +39,25 @@ public class Skeleton : MonoBehaviour
     #endregion
 
     [SerializeField] private Transform _head;
+    [SerializeField] private float _minAlpha = 0.05f;
+    [SerializeField] private float _maxAlpha = 0.5f;
 
-    private Vector3[] _landmarks;
+    private Vector3[] _landmarks = new Vector3[33];
     private Color _color = Color.red;
+    private bool _hasData;
 
     public void UpdateLandmarks(Vector3[] newLandmarks)
     {
-        _landmarks = newLandmarks;
-
-        for (int i = 0; i < _landmarks.Length; i++)
+        for (int i = 0; i < newLandmarks.Length; i++)
         {
-            _landmarks[i].y *= -1;
+            newLandmarks[i].y *= -1;
+            if (_hasData)
+                _landmarks[i] = AdaptiveLPF(newLandmarks[i], _landmarks[i]);
+            else
+                _landmarks[i] = newLandmarks[i];
         }
 
-        DrawSkeleton();
+        _hasData = true;
     }
 
     private void Update()
@@ -61,6 +65,15 @@ public class Skeleton : MonoBehaviour
         DrawSkeleton();
     }
 
+    private Vector3 AdaptiveLPF(Vector3 newValue, Vector3 prevValue)
+    {
+        float speed = (newValue - prevValue).magnitude;
+        float alpha = Mathf.Lerp(_minAlpha, _maxAlpha, Mathf.Clamp01(speed));
+
+        return Vector3.Lerp(prevValue, newValue, alpha);
+    }
+
+    #region -- Debug Drawing --
     private void DrawSkeleton()
     {
         if (_landmarks == null || _landmarks.Length < 33) return;
@@ -99,23 +112,24 @@ public class Skeleton : MonoBehaviour
         DrawLine(_landmarks[5], _landmarks[8]);
         DrawLine(_landmarks[2], _landmarks[7]);
 
-        //Left Leg
-        DrawLine(_landmarks[23], _landmarks[25]);
-        DrawLine(_landmarks[25], _landmarks[27]);
-        DrawLine(_landmarks[27], _landmarks[29]);
-        DrawLine(_landmarks[27], _landmarks[31]);
-        DrawLine(_landmarks[29], _landmarks[31]);
+        ////Left Leg
+        //DrawLine(_landmarks[23], _landmarks[25]);
+        //DrawLine(_landmarks[25], _landmarks[27]);
+        //DrawLine(_landmarks[27], _landmarks[29]);
+        //DrawLine(_landmarks[27], _landmarks[31]);
+        //DrawLine(_landmarks[29], _landmarks[31]);
 
-        //Right Leg
-        DrawLine(_landmarks[24], _landmarks[26]);
-        DrawLine(_landmarks[26], _landmarks[28]);
-        DrawLine(_landmarks[28], _landmarks[32]);
-        DrawLine(_landmarks[28], _landmarks[30]);
-        DrawLine(_landmarks[32], _landmarks[30]);
+        ////Right Leg
+        //DrawLine(_landmarks[24], _landmarks[26]);
+        //DrawLine(_landmarks[26], _landmarks[28]);
+        //DrawLine(_landmarks[28], _landmarks[32]);
+        //DrawLine(_landmarks[28], _landmarks[30]);
+        //DrawLine(_landmarks[32], _landmarks[30]);
     }
 
     private void DrawLine(Vector3 a, Vector3 b)
     {
         Debug.DrawLine(transform.TransformPoint(a), transform.TransformPoint(b), _color);
     }
+    #endregion
 }

@@ -271,3 +271,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Skeleton
   _head: {fileID: 4280798849167418589}
+  _filterCutoff: 10
+  _minAlpha: 0.05
+  _maxAlpha: 10
