@@ -1,0 +1,23 @@
+export class Event {
+  constructor(type, target) {
+    this.target = target
+    this.type = type
+  }
+}
+
+export class ErrorEvent extends Event {
+  constructor(error, target) {
+    super("error", target)
+    this.message = error.message
+    this.error = error
+  }
+}
+
+export class CloseEvent extends Event {
+  wasClean = true
+  constructor(code = 1000, reason = "", target) {
+    super("close", target)
+    this.code = code
+    this.reason = reason
+  }
+}
