@@ -39,6 +39,8 @@ public class Skeleton : MonoBehaviour
     #endregion
 
     [SerializeField] private Transform _head;
+    [SerializeField] private Transform _rightHand;
+    [SerializeField] private Transform _leftHand;
     [SerializeField] private float _minAlpha = 0.05f;
     [SerializeField] private float _maxAlpha = 0.5f;
 
@@ -58,6 +60,17 @@ public class Skeleton : MonoBehaviour
         }
 
         _hasData = true;
+
+        UpdateTransforms();
+    }
+
+    private void UpdateTransforms()
+    {
+        if (_landmarks == null || _landmarks.Length < 33) return;
+
+        _head.position = _landmarks[Nose];
+        _rightHand.position = _landmarks[RightWrist];
+        _leftHand.position = _landmarks[LeftWrist];
     }
 
     private void Update()
@@ -67,6 +80,8 @@ public class Skeleton : MonoBehaviour
 
     private Vector3 AdaptiveLPF(Vector3 newValue, Vector3 prevValue)
     {
+        return Vector3.Lerp(prevValue, newValue, _minAlpha * Time.deltaTime);
+
         float speed = (newValue - prevValue).magnitude;
         float alpha = Mathf.Lerp(_minAlpha, _maxAlpha, Mathf.Clamp01(speed));
 
